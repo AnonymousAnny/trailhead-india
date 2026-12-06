@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>My bookings — Trailhead India</title>
-<meta name="description" content="Bookings you have made from this device.">
+<meta name="description" content="Your trek bookings, on your account and on this device.">
 <meta name="theme-color" content="#10241b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2310241b'/%3E%3Cpath d='M3 25 12 9l5 9 4-4 8 11z' fill='%23f7f2e8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,22 +21,48 @@
   <section class="page-hero">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>My bookings</span></nav>
-      <p class="eyebrow">Your references</p>
+      <p class="eyebrow">Your reservations</p>
       <h1>My bookings.</h1>
-      <p class="lede">Everything you have reserved from this browser. Your actual reservation lives with the trek lead — send the reference on WhatsApp if you need anything changed.</p>
+      <p class="lede">Everything you have reserved, in one place. Signed-in bookings follow you across devices; the rest are kept in this browser.</p>
     </div>
   </section>
 
   <section class="section section--tight">
     <div class="wrap">
+
+      <!-- account header -->
+      <div class="account-head" id="account-panel" hidden>
+        <div>
+          <p class="subhead">Signed in</p>
+          <b id="acct-name" style="font-family:var(--display);font-size:1.15rem">Traveller</b>
+          <p class="small muted" id="acct-email"></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn--ghost btn--sm" href="treks.html">Book another trek</a>
+          <button class="btn btn--ghost btn--sm" type="button" id="acct-signout">Sign out</button>
+        </div>
+      </div>
+
+      <!-- signed-out / unconfigured prompt -->
+      <div id="account-cta" style="margin-bottom:26px"></div>
+
+      <h2 class="h3" id="saved-heading" hidden style="margin-bottom:18px">Bookings on your account</h2>
       <div class="trek-grid" id="bookings-list"></div>
-      <p class="small muted" style="margin-top:24px">These references are stored only in this browser, not on a server. Booking from a different device or clearing your browser data will not show them — the WhatsApp thread and our confirmation email are the record that counts.</p>
+
+      <h2 class="h3" id="device-heading" style="margin:40px 0 18px">Saved on this device</h2>
+      <div class="trek-grid" id="device-list"></div>
+
+      <p class="small muted" style="margin-top:26px">
+        Bookings made without signing in live only in this browser — clearing site data removes them.
+        The WhatsApp thread and our confirmation email are the record that counts.
+      </p>
     </div>
   </section>
 </main>
 
 <footer class="site-footer" data-footer></footer>
 <script src="assets/js/data.js"></script>
+<script src="assets/js/auth.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

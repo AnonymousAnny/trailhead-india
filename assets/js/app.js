@@ -117,6 +117,7 @@
             ).join("") +
           "</nav>" +
           '<div class="header-actions">' +
+            '<a class="btn btn--ghost btn--sm" href="login.html" id="nav-account">Sign in</a>' +
             '<a class="btn btn--sm" href="treks.html">Book a trek</a>' +
             '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span></button>' +
           "</div>" +
@@ -135,6 +136,30 @@
           toggle.setAttribute("aria-expanded", "false");
         }
       });
+
+      // Reflect account state in the header, and expose the admin panel only
+      // to accounts the database says are admins.
+      if (window.THAuth && THAuth.onChange) {
+        THAuth.onChange((s) => {
+          const acct = $("#nav-account");
+          if (acct) {
+            acct.href = s.signedIn || !s.configured ? "bookings.html" : "login.html";
+            acct.textContent = s.signedIn
+              ? (s.name ? s.name.split(" ")[0] : "My account")
+              : (s.configured ? "Sign in" : "My bookings");
+          }
+          let adminLink = $("#nav-admin");
+          if (s.isAdmin && !adminLink && nav) {
+            adminLink = document.createElement("a");
+            adminLink.id = "nav-admin";
+            adminLink.href = "admin.html";
+            adminLink.textContent = "Admin";
+            nav.appendChild(adminLink);
+          } else if (!s.isAdmin && adminLink) {
+            adminLink.remove();
+          }
+        });
+      }
     }
 
     const footer = $("[data-footer]");
@@ -771,6 +796,29 @@
       });
       safeStore.set("th_bookings", bookings.slice(0, 25));
 
+      // Signed in? Put the booking on their account too, so it follows them
+      // to another device. Guests still get the WhatsApp hand-off below.
+      if (window.THAuth && THAuth.state().signedIn) {
+        THAuth.saveBooking({
+          reference: ref,
+          trek_id: trek.id,
+          trek_name: trek.name,
+          departure: batch || null,
+          travellers: qty,
+          total: trek.price * qty,
+          advance: Math.round(trek.price * qty * 0.25),
+          full_name: payload.name,
+          phone: payload.phone,
+          city: payload.city,
+          experience: payload.experience,
+          emergency: payload.emergency,
+          notes: payload.notes,
+          status: "requested",
+        }).then((r) => {
+          if (!r.saved) console.warn("[Trailhead] Booking not saved to your account:", r.reason);
+        });
+      }
+
       const wa = "https://wa.me/" + SITE.phone + "?text=" + encodeURIComponent(msg);
       const mail =
         "mailto:" + SITE.email +
@@ -818,7 +866,7 @@
 
   /* ---------------- my bookings ---------------- */
   function initBookingsPage() {
-    const list = $("#bookings-list");
+    const list = $("#device-list");
     if (!list) return;
     const bookings = safeStore.get("th_bookings", []);
     if (!bookings.length) {
@@ -953,6 +1001,89 @@
     if (line) line.textContent = SITE.lead.line;
   }
 
+  /* ---------------- account ---------------- */
+  function initAccount() {
+    const panel = $("#account-panel");
+    const cta = $("#account-cta");
+    const list = $("#bookings-list");
+    const heading = $("#saved-heading");
+    if (!panel || !list) return;
+
+    function bookingCard(b) {
+      const dep = b.departure ? fmtDate(b.departure) : "Private date";
+      const badge =
+        b.status && b.status !== "requested"
+          ? '<span class="seats-pill">' + esc(b.status) + "</span>"
+          : '<span class="seats-pill"><i></i>requested</span>';
+      return (
+        '<article class="trek-card" style="padding:22px;gap:14px">' +
+          '<div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:baseline">' +
+            '<div><span class="trek-card__region">' + esc(b.reference) + "</span>" +
+              '<h3 style="font-size:1.3rem;margin-top:4px">' + esc(b.trek_name) + "</h3></div>" +
+            '<div class="price">' + money(b.total) + "<small>" + (b.travellers || 1) + " traveller(s)</small></div>" +
+          "</div>" +
+          '<div class="meta"><span>' + ico.clock + esc(dep) + "</span>" + badge + "</div>" +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">' +
+            '<a class="btn btn--ghost btn--sm" href="trek.html?id=' + esc(b.trek_id) + '">View trek</a>' +
+            '<a class="btn btn--sm" href="https://wa.me/' + esc(SITE.phone) + "?text=" +
+              encodeURIComponent("Hi, following up on booking " + b.reference + " for " + b.trek_name + ".") +
+              '" target="_blank" rel="noopener">Follow up</a>' +
+          "</div>" +
+        "</article>"
+      );
+    }
+
+    if (!window.THAuth) { if (cta) cta.hidden = true; return; }
+
+    THAuth.ready().then(async (s) => {
+      if (!s.configured) {
+        if (cta) {
+          cta.hidden = false;
+          cta.innerHTML =
+            '<div class="notice">' + ico.info +
+            "<div><b>Accounts are not switched on yet.</b> Bookings made here are saved in this browser, shown below. " +
+            "Once the account service is connected they will follow you across devices.</div></div>";
+        }
+        return;
+      }
+
+      if (!s.signedIn) {
+        if (cta) {
+          cta.hidden = false;
+          cta.innerHTML =
+            '<div class="account-cta"><div><b>Sign in to keep these with you.</b>' +
+            '<p class="small muted">Book on your phone, find it on your laptop, and get departure changes by email.</p></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<a class="btn btn--sm" href="login.html?next=bookings.html">Sign in</a>' +
+            '<a class="btn btn--ghost btn--sm" href="login.html?next=bookings.html">Create account</a></div></div>';
+        }
+        return;
+      }
+
+      if (cta) cta.hidden = true;
+      panel.hidden = false;
+      if (heading) heading.hidden = false;
+      const nm = $("#acct-name");
+      const em = $("#acct-email");
+      if (nm) nm.textContent = s.name || "Traveller";
+      if (em) em.textContent = s.email || "";
+
+      const rows = await THAuth.listBookings();
+      list.innerHTML = rows.length
+        ? rows.map(bookingCard).join("")
+        : '<div class="empty" style="grid-column:1/-1"><b>No bookings on this account yet</b>' +
+          'Anything you reserve while signed in shows up here. <a class="link-arrow" href="treks.html">Find a trek</a></div>';
+
+      const out = $("#acct-signout");
+      if (out) {
+        out.addEventListener("click", async () => {
+          await THAuth.signOut();
+          location.href = "index.html";
+        });
+      }
+    });
+  }
+
   /* ---------------- boot ---------------- */
   document.addEventListener("DOMContentLoaded", () => {
     mountChrome();
@@ -961,6 +1092,7 @@
     initTrekDetail();
     initBooking();
     initBookingsPage();
+    initAccount();
     initB2B();
     initAbout();
     initReveal();

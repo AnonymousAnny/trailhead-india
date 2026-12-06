@@ -214,6 +214,29 @@ body.admin { background: var(--paper); }
   tab-size: 2;
 }
 
+/* ---------- access gate ---------- */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--paper);
+  overflow-y: auto;
+}
+.gate__card {
+  width: 100%;
+  max-width: 540px;
+  background: var(--snow);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: clamp(24px, 4vw, 38px);
+  box-shadow: var(--shadow-lg);
+}
+.gate__card .pane__title { font-size: clamp(1.4rem, 3vw, 1.85rem); }
+.gate__card .status { margin-top: 16px; }
+
 @media (max-width: 620px) {
   .admin-bar__inner { flex-wrap: wrap; padding-block: 10px; gap: 10px; }
   .admin-bar__actions { margin-left: 0; width: 100%; }

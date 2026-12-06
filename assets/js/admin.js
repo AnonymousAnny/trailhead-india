@@ -85,6 +85,9 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
+  // short alias used by the gate copy
+  const esc = escapeHtml;
+
   function markDirty(on) {
     dirty = on;
     const flag = $("#dirty-flag");
@@ -97,7 +100,7 @@
   }
 
   /* ---------------- boot ---------------- */
-  async function boot() {
+  async function bootEditor() {
     try {
       const res = await fetch("assets/js/data.js?t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -338,6 +341,7 @@
     email: "#s-email", instagram: "#s-instagram", base: "#s-base", gst: "#s-gst",
     leadName: "#s-leadName", leadRole: "#s-leadRole", leadLine: "#s-leadLine",
     formspreeEndpoint: "#s-formspree", paymentNote: "#s-payment",
+    authUrl: "#s-authUrl", authKey: "#s-authKey",
   };
 
   function fillSiteForm() {
@@ -349,6 +353,7 @@
     set(S.leadName, s.lead && s.lead.name); set(S.leadRole, s.lead && s.lead.role);
     set(S.leadLine, s.lead && s.lead.line);
     set(S.formspreeEndpoint, s.formspreeEndpoint); set(S.paymentNote, s.paymentNote);
+    set(S.authUrl, s.auth && s.auth.url); set(S.authKey, s.auth && s.auth.anonKey);
   }
 
   function readSiteForm() {
@@ -369,6 +374,10 @@
       }),
       formspreeEndpoint: val(S.formspreeEndpoint).trim(),
       paymentNote: val(S.paymentNote).trim(),
+      auth: {
+        url: val(S.authUrl).trim().replace(/\/+$/, ""),
+        anonKey: val(S.authKey).trim(),
+      },
     });
   }
 
@@ -802,6 +811,112 @@
     }
   }
 
+  /* ---------------- access gate ---------------- */
+  const GATE_KEY = "th_admin_unlocked";
+  let gateResolve = null;
+
+  function unlocked() {
+    try { return sessionStorage.getItem(GATE_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  function unlock() {
+    try { sessionStorage.setItem(GATE_KEY, "1"); } catch (e) {}
+    const g = $("#gate"); if (g) g.hidden = true;
+    const shell = $("#admin-shell"); if (shell) shell.hidden = false;
+  }
+
+  function showGate(title, sub, body) {
+    const g = $("#gate"); if (!g) return;
+    $("#gate-title").textContent = title;
+    $("#gate-sub").innerHTML = sub || "";
+    $("#gate-body").innerHTML = body || "";
+    status("#gate-status", null, "");
+    g.hidden = false;
+    const shell = $("#admin-shell"); if (shell) shell.hidden = true;
+  }
+
+  async function verifyWriteToken(owner, repo, token) {
+    const res = await fetch("https://api.github.com/repos/" + owner + "/" + repo, {
+      headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
+      cache: "no-store",
+    });
+    if (res.status === 401) throw new Error("GitHub rejected that token.");
+    if (res.status === 404) throw new Error("That repository is not visible to this token.");
+    if (!res.ok) throw new Error("GitHub returned HTTP " + res.status + ".");
+    const j = await res.json();
+    if (!(j.permissions && (j.permissions.push || j.permissions.admin))) {
+      throw new Error("That token can read the repo but not write to it. Set Contents → Read and write.");
+    }
+    return j;
+  }
+
+  function tokenGate(note) {
+    showGate(
+      "Admin access only",
+      (note ? esc(note) + " " : "") +
+        "Enter your fine-grained GitHub token. The panel checks it can actually write to the repository before letting you in.",
+      '<div class="field" style="margin-bottom:14px"><label for="g-owner">GitHub username</label>' +
+        '<input id="g-owner" type="text" value="' + esc(gh.owner) + '"></div>' +
+      '<div class="field" style="margin-bottom:14px"><label for="g-repo">Repository</label>' +
+        '<input id="g-repo" type="text" value="' + esc(gh.repo) + '"></div>' +
+      '<div class="field"><label for="g-token">Access token</label>' +
+        '<input id="g-token" type="password" autocomplete="off" placeholder="github_pat_…">' +
+        '<span class="help">Settings → Developer settings → Fine-grained tokens → Contents: Read and write.</span></div>' +
+      '<button class="btn btn--block" type="button" id="g-unlock" style="margin-top:18px">Unlock the panel</button>'
+    );
+
+    $("#g-unlock").addEventListener("click", async () => {
+      const owner = val("#g-owner").trim();
+      const repo = val("#g-repo").trim();
+      const token = val("#g-token").trim();
+      if (!owner || !repo || !token) { status("#gate-status", "err", "Fill in all three fields."); return; }
+      status("#gate-status", "busy", "Checking the token with GitHub…");
+      try {
+        await verifyWriteToken(owner, repo, token);
+        gh = { owner: owner, repo: repo, branch: gh.branch, path: gh.path, token: token };
+        store.set(LS.gh, gh);
+        unlock();
+        if (gateResolve) gateResolve(true);
+      } catch (e) {
+        status("#gate-status", "err", esc(e.message));
+      }
+    });
+  }
+
+  function gate() {
+    return new Promise((resolve) => {
+      gateResolve = resolve;
+      if (unlocked()) { unlock(); resolve(true); return; }
+
+      const configured = !!(window.THAuth && window.THAuth.configured());
+      if (!configured) { tokenGate(); return; }
+
+      THAuth.ready().then((s) => {
+        if (!s.signedIn) {
+          showGate(
+            "Sign in required",
+            "This panel only opens for the site owner's admin account. Sign in, or unlock with the repository token.",
+            '<a class="btn btn--block" href="login.html?next=admin.html">Sign in</a>' +
+            '<button class="btn btn--ghost btn--block" type="button" id="g-alt" style="margin-top:10px">Unlock with the GitHub token</button>'
+          );
+          $("#g-alt").addEventListener("click", () => tokenGate());
+          return;
+        }
+        if (s.isAdmin) { unlock(); resolve(true); return; }
+
+        showGate(
+          "Not an admin account",
+          "You are signed in as <b>" + esc(s.email) + "</b>, but this account is not an admin in the database.",
+          '<p class="tiny" style="margin-bottom:12px">If this is your site, run this once in the Supabase SQL editor:</p>' +
+          '<pre class="file-preview" style="max-height:none;white-space:pre-wrap">update public.profiles\n   set role = \'admin\'\n where id = (select id from auth.users where email = \'' + esc(s.email) + '\');</pre>' +
+          '<button class="btn btn--ghost btn--block" type="button" id="g-alt" style="margin-top:14px">Unlock with the GitHub token instead</button>' +
+          '<p class="tiny" style="margin-top:12px">A token that can write to the repository always opens the panel, so you cannot lock yourself out.</p>'
+        );
+        $("#g-alt").addEventListener("click", () => tokenGate());
+      });
+    });
+  }
+
   /* ---------------- wiring ---------------- */
   function wire() {
     $("#btn-new-trek").addEventListener("click", newTrek);
@@ -889,8 +1004,9 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
     wire();
-    boot();
+    const allowed = await gate();
+    if (allowed) bootEditor();
   });
 })();

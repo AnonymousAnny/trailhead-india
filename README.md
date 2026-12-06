@@ -149,6 +149,60 @@ it gives you and press Publish again.
 It does not upload photos. Save the image to `assets/img/` through GitHub's web interface, then put
 its path (`assets/img/your-photo.jpg`) in the trek's *Photo path* field.
 
+## Accounts, roles and who can open the admin panel
+
+Accounts are **optional to run** and **off by default**. The site works without them: guests book,
+bookings are kept on their device, and the admin panel opens with your GitHub token. Turning them on
+adds real sign-in, bookings that follow a traveller across devices, and a proper admin role.
+
+They need an identity store, which a static site cannot provide on its own — GitHub Pages serves
+files and nothing else. The free option used here is [Supabase](https://supabase.com) (free tier, no
+card): email/password auth plus a Postgres database with row-level security.
+
+### Turning accounts on (about five minutes, once)
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. **SQL Editor → New query**, paste the whole of **`supabase/schema.sql`**, press **Run**. That
+   creates the `profiles` and `bookings` tables, the trigger that makes a profile on sign-up, and the
+   security policies.
+3. **Project Settings → API** (or **Data API**) — copy the **project URL** and the **publishable
+   key** (`sb_publishable_…`, or the legacy *anon* key).
+4. Open `/admin.html`, unlock it, go to **Site → Details & contact**, paste both into the two
+   *Accounts* fields, press **Save details**, then **Publish**.
+5. Sign up once on `/login.html` with the email you want as admin, then run the `update` statement at
+   the bottom of `schema.sql` (it is commented out — uncomment it and put your email in).
+
+Reload the site: the header now shows *Sign in*, `/login.html` works, and `/admin.html` asks you to
+sign in rather than for a token.
+
+If you would rather not use Supabase, leave the two fields empty. Nothing else changes and nothing
+breaks.
+
+### What is actually enforced
+
+It matters which part of this is real security and which is convenience:
+
+| Layer | Enforced by | Can a determined visitor get past it? |
+|---|---|---|
+| Publishing changes | Your GitHub token — the panel verifies the token can write to the repo before it will open | No. Without the token there is no write path at all. |
+| Seeing other people's bookings | Supabase row-level security, in Postgres | No. A customer's token can only ever select their own rows. |
+| Becoming an admin | The `role` column, which the browser is not granted permission to update | No. `grant update (full_name, phone)` excludes `role`. |
+| The admin panel *screen* | A check in JavaScript before it renders | Yes — someone could edit the JS and see the editor. It is empty of data and cannot save anything, because the two rows above still apply. |
+
+That last row is worth being clear about: **a UI gate is not a security boundary on a static site.**
+The boundary is the token and the database policies. The gate stops casual visitors, search engines
+and your own customers from wandering in; it is not what protects your data.
+
+### What a customer gets
+
+- Sign up, sign in, sign out, forgotten-password email.
+- Bookings made while signed in are stored against their account and shown on `/bookings.html` on
+  any device.
+- Booking **without** an account still works exactly as before.
+
+The booking still goes to you on WhatsApp. The database is the record of the reservation, not the
+delivery mechanism.
+
 ## Publish on GitHub Pages
 
 The site is deployed from the `main` branch, so there is nothing to build.
@@ -208,10 +262,14 @@ bookings.html       Bookings saved in this browser, by reference
 b2b.html            Corporate, college, trade and private-departure enquiries
 about.html          The lead, the safety system, how the trips are run
 404.html            Not-found page
-admin.html          Admin panel: edit, draft with AI, publish to GitHub (not indexed)
+admin.html          Admin panel: edit, draft with AI, publish to GitHub (not indexed, gated)
+login.html          Sign in / create account
 assets/js/data.js   ← ALL CONTENT LIVES HERE. Site config, treks, reviews, FAQs.
-assets/js/admin.js  Admin panel logic: load, validate, serialise, commit, AI drafting
+assets/js/admin.js  Admin panel logic: access gate, load, validate, serialise, commit, AI drafting
+assets/js/auth.js   Account wrapper over Supabase (loads the SDK only when configured)
+assets/js/login.js  Sign-in / sign-up page logic
 assets/css/admin.css Admin-only styles
+supabase/schema.sql Database tables, roles and row-level security — paste into Supabase once
 assets/js/app.js    Rendering, filters, booking logic, message building
 assets/css/style.css Design system
 assets/img/         Photography

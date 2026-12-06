@@ -30,6 +30,20 @@ const SITE = {
   // endpoint below, and every booking + B2B enquiry is also emailed to you.
   // Leave empty to rely on WhatsApp / email only.
   formspreeEndpoint: "",
+  // Online accounts (optional but recommended). Create a free Supabase project
+  // at supabase.com, paste supabase/schema.sql into its SQL editor and run it,
+  // then put the two values below. You can also set them from the admin panel
+  // under Site → Details & contact. While these are empty the site still works:
+  // bookings stay on the visitor's device and only your GitHub token opens the
+  // admin panel.
+  //
+  // Use the PUBLISHABLE key (sb_publishable_… or the legacy anon key). It is
+  // designed to be public and is protected by Row Level Security. Never put a
+  // secret / service_role key in this file.
+  auth: {
+    url: "",       // e.g. https://abcdefghijkl.supabase.co
+    anonKey: "",    // the publishable/anon key
+  },
   currency: "₹",
   // Shown on the booking page.
   paymentNote:

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Trailhead India</title>
+<meta name="description" content="Sign in to keep your trek bookings together across devices.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10241b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2310241b'/%3E%3Cpath d='M3 25 12 9l5 9 4-4 8 11z' fill='%23f7f2e8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-header></header>
+
+<main id="main">
+  <section class="section section--tight">
+    <div class="wrap auth-wrap">
+      <div class="auth-card">
+
+        <div class="eyebrow" id="auth-eyebrow">Your account</div>
+        <h1 class="h2" id="auth-title">Keep your treks in one place.</h1>
+        <p class="lede" id="auth-sub" style="margin-top:12px">
+          An account ties your bookings to you instead of to this browser — so you can book on your phone and find it on your laptop, and we can reach you about a departure change.
+        </p>
+
+        <div id="auth-notice" hidden></div>
+
+        <!-- tab switcher -->
+        <div class="seg" id="auth-tabs" role="tablist" aria-label="Sign in or create an account">
+          <button class="seg__btn" type="button" role="tab" id="tab-in" aria-selected="true" aria-controls="panel-in">Sign in</button>
+          <button class="seg__btn" type="button" role="tab" id="tab-up" aria-selected="false" aria-controls="panel-up">Create account</button>
+        </div>
+
+        <!-- sign in -->
+        <form id="panel-in" class="auth-form" role="tabpanel" aria-labelledby="tab-in" novalidate>
+          <div class="field">
+            <label for="in-email">Email</label>
+            <input id="in-email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="in-password">Password</label>
+            <input id="in-password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn--block" type="submit">Sign in</button>
+          <p class="small muted" style="text-align:center;margin-top:12px">
+            <a href="#" id="link-reset" style="text-decoration:underline">Forgot your password?</a>
+          </p>
+        </form>
+
+        <!-- sign up -->
+        <form id="panel-up" class="auth-form" role="tabpanel" aria-labelledby="tab-up" hidden novalidate>
+          <div class="field">
+            <label for="up-name">Full name</label>
+            <input id="up-name" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="up-email">Email</label>
+            <input id="up-email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field">
+            <label for="up-phone">Phone / WhatsApp</label>
+            <input id="up-phone" type="tel" autocomplete="tel" placeholder="+91 …">
+          </div>
+          <div class="field">
+            <label for="up-password">Password</label>
+            <input id="up-password" type="password" autocomplete="new-password" minlength="8" required>
+            <span class="help">At least 8 characters.</span>
+          </div>
+          <button class="btn btn--block" type="submit">Create account</button>
+          <p class="small muted" style="margin-top:12px">
+            We use your details to hold your seat and contact you about the trek. Nothing else.
+          </p>
+        </form>
+
+        <div id="auth-status" aria-live="polite"></div>
+
+        <p class="small muted" style="margin-top:22px;border-top:1px solid var(--line-soft);padding-top:16px">
+          In a hurry? You do not need an account to book — <a href="treks.html" style="text-decoration:underline">pick a trek and reserve directly</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" data-footer></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/login.js"></script>
+</body>
+</html>

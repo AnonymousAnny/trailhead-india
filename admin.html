@@ -29,7 +29,18 @@
   </div>
 </div>
 
-<div class="admin-shell">
+<div class="gate" id="gate" hidden>
+  <div class="gate__card">
+    <p class="pane__eyebrow">Restricted area</p>
+    <h1 class="pane__title" id="gate-title">Admin access only</h1>
+    <p class="tiny" id="gate-sub" style="margin-top:10px"></p>
+    <div id="gate-body" style="margin-top:20px"></div>
+    <div id="gate-status" aria-live="polite"></div>
+    <p class="tiny" style="margin-top:22px"><a class="link-arrow" href="index.html">Back to the site</a></p>
+  </div>
+</div>
+
+<div class="admin-shell" id="admin-shell" hidden>
 
   <!-- ================= rail ================= -->
   <aside class="rail">
@@ -178,6 +189,8 @@
           <div class="field"><label for="s-leadRole">Lead's role</label><input id="s-leadRole" type="text"></div>
           <div class="field col-2"><label for="s-leadLine">Credentials line</label><input id="s-leadLine" type="text"></div>
           <div class="field col-2"><label for="s-formspree">Formspree endpoint (optional)</label><input id="s-formspree" type="url" placeholder="https://formspree.io/f/xxxxxxx"><span class="help">Leave empty to rely on WhatsApp only.</span></div>
+          <div class="field"><label for="s-authUrl">Accounts: Supabase project URL</label><input id="s-authUrl" type="url" placeholder="https://abcdefghijkl.supabase.co"><span class="help">Leave both account fields blank to keep accounts switched off.</span></div>
+          <div class="field"><label for="s-authKey">Accounts: publishable key</label><input id="s-authKey" type="text" placeholder="sb_publishable_…"><span class="help">Public by design. Never paste a secret/service_role key.</span></div>
           <div class="field col-2"><label for="s-payment">Payment note on the booking page</label><textarea id="s-payment" rows="3"></textarea></div>
         </div>
       </form>
@@ -278,6 +291,8 @@
 </div>
 
 <div class="toast" id="toast" role="status"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/auth.js"></script>
 <script src="assets/js/admin.js"></script>
 </body>
 </html>
