@@ -48,7 +48,13 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) {} },
   };
 
-  let gh = Object.assign({}, DEFAULTS_GH, store.get(LS.gh, {}));
+  // Merge saved settings over the defaults, ignoring any blank values so a stray
+  // empty field can never wipe the repository the panel is pointed at.
+  let gh = Object.assign({}, DEFAULTS_GH);
+  (function () {
+    const saved = store.get(LS.gh, {}) || {};
+    Object.keys(DEFAULTS_GH).forEach((k) => { if (saved[k]) gh[k] = saved[k]; });
+  })();
   let ai = Object.assign({ provider: "groq", ...PROVIDERS.groq, key: "" }, store.get(LS.ai, {}));
 
   /* ---------------- bits of UI ---------------- */
@@ -100,10 +106,20 @@
       const read = new Function(
         src + "\n;return { SITE: SITE, TREKS: TREKS, TESTIMONIALS: TESTIMONIALS, FAQS: FAQS };"
       );
-      BASELINE = deep(read());
+      const raw = read();
+      // data.js declares capitals (SITE, TREKS); the editor model is lowercase.
+      BASELINE = deep({
+        site: raw.SITE,
+        treks: raw.TREKS,
+        testimonials: raw.TESTIMONIALS || [],
+        faqs: raw.FAQS || [],
+      });
+      if (!BASELINE.site || !Array.isArray(BASELINE.treks)) {
+        throw new Error("data.js loaded, but SITE or TREKS was not found. Keep both declarations in the file.");
+      }
 
       const draft = store.get(LS.draft, null);
-      MODEL = draft && draft.data && draft.data.treks ? draft.data : deep(BASELINE);
+      MODEL = draft && draft.data && Array.isArray(draft.data.treks) ? draft.data : deep(BASELINE);
 
       const paneBoot = $("#boot");
       if (paneBoot) paneBoot.hidden = true;
@@ -416,12 +432,14 @@
 
   function readGhForm() {
     gh = {
-      owner: val("#p-owner").trim(),
-      repo: val("#p-repo").trim(),
-      branch: val("#p-branch").trim() || "main",
-      path: val("#p-path").trim() || "assets/js/data.js",
+      owner: val("#p-owner").trim() || DEFAULTS_GH.owner,
+      repo: val("#p-repo").trim() || DEFAULTS_GH.repo,
+      branch: val("#p-branch").trim() || DEFAULTS_GH.branch,
+      path: val("#p-path").trim() || DEFAULTS_GH.path,
       token: val("#p-token").trim(),
     };
+    set("#p-owner", gh.owner);
+    set("#p-repo", gh.repo);
     store.set(LS.gh, gh);
   }
 

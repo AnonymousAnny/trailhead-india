@@ -80,6 +80,75 @@ works, so a submission is never lost if the form service is down or your free qu
 
 ---
 
+## Adding and editing treks — the admin panel
+
+You do not have to hand-edit `data.js` and push. Open **`/admin.html`** on your live site
+(`https://<you>.github.io/trailhead-india/admin.html`) and use the panel:
+
+- **Treks** — pick one on the left, edit any field, press *Save trek*. Add new ones with **+**,
+  delete with *Delete*.
+- **Site** — phone, email, brand, the lead's name, the Formspree endpoint.
+- **Reviews & FAQ** — raw JSON, editable in place.
+- **Publish** — press it, check the summary, then *Commit to GitHub*. The panel regenerates
+  `assets/js/data.js` and commits it through the GitHub API. Pages rebuilds in about a minute.
+
+Everything you type is held in that browser until you publish, so an accidental refresh does not
+lose work.
+
+### One-time setup: a token so it can publish
+
+1. On GitHub go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens
+   → Generate new token**.
+2. *Repository access*: **Only select repositories** → `trailhead-india`.
+3. *Permissions → Repository permissions → Contents*: **Read and write**. Nothing else is needed.
+4. Set an expiry you are comfortable with (90 days is sensible), generate it, and paste it into
+   **GitHub & AI keys** in the panel.
+
+The token is saved in that browser's `localStorage` only. It is never written into the repo, never
+in your site's HTML, and never sent anywhere except `api.github.com`. Press *Forget token* on a
+shared computer, and revoke it on GitHub if you ever paste it somewhere it should not be.
+
+### Drafting a trek with AI
+
+The trek editor has a **Draft this with AI** box. Paste rough notes — a WhatsApp message to yourself,
+a price list, notes from the trail — press the button, and the form fills itself. You then read it,
+fix what is wrong, and save. It never publishes on its own.
+
+There are two ways to power it:
+
+**1. With an API key (one-time, free).** Add a key under **GitHub & AI keys**. Presets are included
+for:
+
+| Preset | Free tier | Notes |
+|---|---|---|
+| Groq | 1,000 requests/day | Default. Fast, OpenAI-compatible. |
+| Google Gemini | Free tier in AI Studio | Uses its OpenAI-compatible endpoint. |
+| OpenRouter | Free models available | Good for trying other models. |
+| Z.ai (GLM) | Low cost | OpenAI-compatible. |
+| Custom | — | Any OpenAI-compatible chat completions URL. |
+
+All four allow direct browser calls, which is what makes this work with no server. If a provider ever
+stops allowing it, the panel says so and the next method still works.
+
+**2. With no key at all.** Press **Copy prompt for any AI chat**, paste it into ChatGPT, Gemini,
+Claude or whatever you already use, then paste the JSON it returns into **Paste JSON instead**.
+Identical result, no accounts, no cost. This is the honest fallback if you would rather not have an
+API key in a browser at all.
+
+### If you would rather not give the browser a token
+
+Press **Download file** instead. You get a fresh `data.js`; drop it into `assets/js/`, commit and
+push. Same result, no credentials involved.
+
+### What the panel will not do
+
+It blocks publishing while obvious problems exist — a missing price, no itinerary, duplicate trek
+ids, open seats above total seats, or the placeholder WhatsApp number still in place. Fix the message
+it gives you and press Publish again.
+
+It does not upload photos. Save the image to `assets/img/` through GitHub's web interface, then put
+its path (`assets/img/your-photo.jpg`) in the trek's *Photo path* field.
+
 ## Publish on GitHub Pages
 
 The site is deployed from the `main` branch, so there is nothing to build.
@@ -139,7 +208,10 @@ bookings.html       Bookings saved in this browser, by reference
 b2b.html            Corporate, college, trade and private-departure enquiries
 about.html          The lead, the safety system, how the trips are run
 404.html            Not-found page
+admin.html          Admin panel: edit, draft with AI, publish to GitHub (not indexed)
 assets/js/data.js   ← ALL CONTENT LIVES HERE. Site config, treks, reviews, FAQs.
+assets/js/admin.js  Admin panel logic: load, validate, serialise, commit, AI drafting
+assets/css/admin.css Admin-only styles
 assets/js/app.js    Rendering, filters, booking logic, message building
 assets/css/style.css Design system
 assets/img/         Photography
