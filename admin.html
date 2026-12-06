@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Admin — Trailhead India</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2310241b'/%3E%3Cpath d='M3 25 12 9l5 9 4-4 8 11z' fill='%23f7f2e8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin">
+
+<div class="admin-bar">
+  <div class="admin-bar__inner">
+    <a class="brand" href="index.html" aria-label="Back to site">
+      <svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 24.5 11 8l5.4 9.6L20 12l10 12.5z" fill="currentColor" opacity=".9"/><path d="m19.6 26 4.7-8.6 5.7 8.6z" fill="currentColor" opacity=".45"/><circle cx="24.5" cy="6.5" r="2.4" fill="currentColor" opacity=".55"/></svg>
+      <span>Trailhead</span><span class="brand__suffix">Admin</span>
+    </a>
+    <span class="dirty" id="dirty-flag" hidden>Unsaved changes</span>
+    <div class="admin-bar__actions">
+      <a class="btn btn--ghost btn--sm" href="index.html" target="_blank" rel="noopener">View site</a>
+      <button class="btn btn--ghost btn--sm" type="button" id="btn-download">Download file</button>
+      <button class="btn btn--sm" type="button" id="btn-publish">Publish to GitHub</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-shell">
+
+  <!-- ================= rail ================= -->
+  <aside class="rail">
+    <div class="rail__group">
+      <div class="rail__head">
+        <span class="rail__label">Treks</span>
+        <button class="rail__add" type="button" id="btn-new-trek" title="Add a trek">+</button>
+      </div>
+      <ul class="rail__list" id="trek-list"></ul>
+    </div>
+
+    <div class="rail__group">
+      <span class="rail__label">Site</span>
+      <ul class="rail__list">
+        <li><button class="rail__item" type="button" data-view="site">Details &amp; contact</button></li>
+        <li><button class="rail__item" type="button" data-view="content">Reviews &amp; FAQ</button></li>
+      </ul>
+    </div>
+
+    <div class="rail__group">
+      <span class="rail__label">Settings</span>
+      <ul class="rail__list">
+        <li><button class="rail__item" type="button" data-view="publish">GitHub &amp; AI keys</button></li>
+      </ul>
+    </div>
+
+    <div class="rail__foot">
+      <p class="tiny">Edits are kept in this browser until you press <b>Publish</b>. Nothing goes live before that.</p>
+    </div>
+  </aside>
+
+  <!-- ================= panes ================= -->
+  <main class="pane-wrap">
+    <div id="boot" class="pane"><p class="muted">Loading your content…</p></div>
+
+    <!-- ----- trek editor ----- -->
+    <section class="pane" id="pane-trek" hidden>
+      <header class="pane__head">
+        <div>
+          <p class="pane__eyebrow">Trek</p>
+          <h1 class="pane__title" id="trek-title">New trek</h1>
+        </div>
+        <div class="pane__actions">
+          <button class="btn btn--ghost btn--sm" type="button" id="btn-delete-trek">Delete</button>
+          <button class="btn btn--sm" type="button" id="btn-save-trek">Save trek</button>
+        </div>
+      </header>
+
+      <!-- AI assist -->
+      <div class="card card--ai">
+        <div class="card__head">
+          <h2>Draft this with AI</h2>
+          <p class="tiny">Paste whatever you have — a WhatsApp message to yourself, notes from the trail, a price list. The form fills itself; you check it and save.</p>
+        </div>
+
+        <textarea id="ai-notes" class="mono-input" rows="5" placeholder="e.g. Chandratal weekend, 4 days from Manali, 14k per head, mid June and late Sept, easy-moderate, max 4300m, camping at Chatru, 12 seats, drive up over Atal tunnel, lake walk on day 2, 2 leads, all meals + permits, twin tents, exclude travel to Manali"></textarea>
+
+        <div class="row">
+          <button class="btn btn--sm" type="button" id="ai-run">Draft with AI</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="ai-copy">Copy prompt for any AI chat</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="ai-paste-toggle">Paste JSON instead</button>
+          <span class="tiny muted" id="ai-hint">Needs a free API key — set one under “GitHub &amp; AI keys”.</span>
+        </div>
+
+        <div id="ai-paste-wrap" hidden>
+          <textarea id="ai-json" class="mono-input" rows="6" placeholder='{ "name": "Chandratal", "days": 4, … }'></textarea>
+          <button class="btn btn--sm" type="button" id="ai-apply">Apply pasted JSON</button>
+        </div>
+
+        <div id="ai-status" aria-live="polite"></div>
+      </div>
+
+      <!-- form -->
+      <form id="trek-form" class="card" novalidate>
+        <div class="card__head"><h2>Details</h2></div>
+        <div class="form-grid">
+          <div class="field"><label for="t-name">Name <span class="req">*</span></label><input id="t-name" type="text" placeholder="Hampta Pass"></div>
+          <div class="field"><label for="t-id">URL id <span class="req">*</span></label><input id="t-id" type="text" placeholder="hampta-pass"><span class="help">Lowercase, hyphens. Used in trek.html?id=…</span></div>
+          <div class="field"><label for="t-region">Region</label><input id="t-region" type="text" placeholder="Kullu"></div>
+          <div class="field"><label for="t-state">State</label><input id="t-state" type="text" placeholder="Himachal Pradesh"></div>
+          <div class="field"><label for="t-days">Days</label><input id="t-days" type="number" min="1" max="30"></div>
+          <div class="field"><label for="t-nights">Nights</label><input id="t-nights" type="number" min="0" max="30"></div>
+          <div class="field"><label for="t-difficulty">Difficulty</label>
+            <select id="t-difficulty">
+              <option>Easy – Moderate</option>
+              <option>Moderate</option>
+              <option>Difficult</option>
+            </select>
+          </div>
+          <div class="field"><label for="t-altitude">Max altitude (m)</label><input id="t-altitude" type="number" min="0" step="1"></div>
+          <div class="field"><label for="t-price">Price per person (₹)</label><input id="t-price" type="number" min="0" step="100"></div>
+          <div class="field"><label for="t-seatsTotal">Total seats</label><input id="t-seatsTotal" type="number" min="1" step="1"></div>
+          <div class="field"><label for="t-seatsLeft">Seats currently open</label><input id="t-seatsLeft" type="number" min="0" step="1"></div>
+          <div class="field"><label for="t-image">Photo path</label><input id="t-image" type="text" placeholder="assets/img/hampta.jpg"><span class="help">Upload the file to <b>assets/img/</b> in GitHub, then put its path here.</span></div>
+          <div class="field col-2"><label for="t-tagline">One-line hook</label><input id="t-tagline" type="text" placeholder="A green valley on one side, a cold desert on the other."></div>
+          <div class="field col-2"><label for="t-summary">Description</label><textarea id="t-summary" rows="4"></textarea></div>
+        </div>
+
+        <div class="card__head" style="margin-top:32px"><h2>Departures &amp; content</h2></div>
+        <div class="form-grid">
+          <div class="field"><label for="t-batches">Departure dates</label>
+            <textarea id="t-batches" class="mono-input" rows="5" placeholder="2027-06-06"></textarea>
+            <span class="help">One per line, <b>YYYY-MM-DD</b>. Past dates hide themselves automatically.</span>
+          </div>
+          <div class="field"><label for="t-months">Best months</label>
+            <textarea id="t-months" class="mono-input" rows="5" placeholder="June, July, September"></textarea>
+            <span class="help">Comma separated.</span>
+          </div>
+          <div class="field col-2"><label for="t-highlights">Highlights</label>
+            <textarea id="t-highlights" rows="4" placeholder="Cross from the green Kullu valley into rain-shadowed Lahaul"></textarea>
+            <span class="help">One per line.</span>
+          </div>
+          <div class="field col-2"><label for="t-itinerary">Day-by-day</label>
+            <textarea id="t-itinerary" class="mono-input" rows="8" placeholder="1 | Manali to Jobra | Drive 2 hrs to Jobra, then an easy 2 km walk."></textarea>
+            <span class="help">One day per line: <b>day | title | detail</b>. A missing day number fills in automatically.</span>
+          </div>
+          <div class="field"><label for="t-includes">Included</label><textarea id="t-includes" rows="6" placeholder="All meals on trek"></textarea><span class="help">One per line.</span></div>
+          <div class="field"><label for="t-excludes">Not included</label><textarea id="t-excludes" rows="6" placeholder="Travel to Manali"></textarea><span class="help">One per line.</span></div>
+          <div class="field col-2"><label for="t-fitness">Fitness note</label><textarea id="t-fitness" rows="3"></textarea></div>
+        </div>
+        <div id="trek-errors"></div>
+      </form>
+    </section>
+
+    <!-- ----- site details ----- -->
+    <section class="pane" id="pane-site" hidden>
+      <header class="pane__head">
+        <div><p class="pane__eyebrow">Site</p><h1 class="pane__title">Details &amp; contact</h1></div>
+        <div class="pane__actions"><button class="btn btn--sm" type="button" id="btn-save-site">Save details</button></div>
+      </header>
+      <form id="site-form" class="card" novalidate>
+        <p class="notice" style="margin-bottom:22px">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg>
+          <span>The phone number is what every booking and WhatsApp button points at. Get this right before publishing.</span>
+        </p>
+        <div class="form-grid">
+          <div class="field"><label for="s-brand">Brand name</label><input id="s-brand" type="text"></div>
+          <div class="field"><label for="s-suffix">Brand suffix</label><input id="s-suffix" type="text" placeholder="India"></div>
+          <div class="field"><label for="s-phone">WhatsApp number</label><input id="s-phone" type="tel" placeholder="919876543210"><span class="help">Digits only, with country code. No + or spaces.</span></div>
+          <div class="field"><label for="s-phoneDisplay">Phone as shown</label><input id="s-phoneDisplay" type="tel" placeholder="+91 98765 43210"></div>
+          <div class="field"><label for="s-email">Email</label><input id="s-email" type="email"></div>
+          <div class="field"><label for="s-instagram">Instagram URL</label><input id="s-instagram" type="url"></div>
+          <div class="field"><label for="s-base">Base town</label><input id="s-base" type="text"></div>
+          <div class="field"><label for="s-gst">GST / registration line</label><input id="s-gst" type="text"></div>
+          <div class="field"><label for="s-leadName">Lead's name</label><input id="s-leadName" type="text"></div>
+          <div class="field"><label for="s-leadRole">Lead's role</label><input id="s-leadRole" type="text"></div>
+          <div class="field col-2"><label for="s-leadLine">Credentials line</label><input id="s-leadLine" type="text"></div>
+          <div class="field col-2"><label for="s-formspree">Formspree endpoint (optional)</label><input id="s-formspree" type="url" placeholder="https://formspree.io/f/xxxxxxx"><span class="help">Leave empty to rely on WhatsApp only.</span></div>
+          <div class="field col-2"><label for="s-payment">Payment note on the booking page</label><textarea id="s-payment" rows="3"></textarea></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ----- reviews & faq ----- -->
+    <section class="pane" id="pane-content" hidden>
+      <header class="pane__head">
+        <div><p class="pane__eyebrow">Site</p><h1 class="pane__title">Reviews &amp; FAQ</h1></div>
+        <div class="pane__actions"><button class="btn btn--sm" type="button" id="btn-save-content">Save</button></div>
+      </header>
+      <div class="card">
+        <div class="card__head"><h2>Reviews</h2><p class="tiny">Array of <code>{ quote, name, detail }</code>. Keep it to three on the home page.</p></div>
+        <textarea id="c-testimonials" class="mono-input" rows="14"></textarea>
+      </div>
+      <div class="card">
+        <div class="card__head"><h2>FAQ</h2><p class="tiny">Array of <code>{ q, a }</code>.</p></div>
+        <textarea id="c-faqs" class="mono-input" rows="14"></textarea>
+      </div>
+      <div id="content-errors"></div>
+    </section>
+
+    <!-- ----- settings ----- -->
+    <section class="pane" id="pane-publish" hidden>
+      <header class="pane__head">
+        <div><p class="pane__eyebrow">Settings</p><h1 class="pane__title">GitHub &amp; AI keys</h1></div>
+      </header>
+
+      <div class="card">
+        <div class="card__head">
+          <h2>Where to publish</h2>
+          <p class="tiny">Pressing Publish commits <code>assets/js/data.js</code> to this repo. GitHub Pages rebuilds in under a minute.</p>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="p-owner">GitHub username</label><input id="p-owner" type="text" placeholder="AnonymousAnny"></div>
+          <div class="field"><label for="p-repo">Repository</label><input id="p-repo" type="text" placeholder="trailhead-india"></div>
+          <div class="field"><label for="p-branch">Branch</label><input id="p-branch" type="text" placeholder="main"></div>
+          <div class="field"><label for="p-path">File path</label><input id="p-path" type="text" placeholder="assets/js/data.js"></div>
+          <div class="field col-2">
+            <label for="p-token">Fine-grained access token</label>
+            <input id="p-token" type="password" autocomplete="off" placeholder="github_pat_…">
+            <span class="help">Create one at <b>GitHub → Settings → Developer settings → Fine-grained tokens</b>: Repository access = this repo only, Permissions → Contents = <b>Read and write</b>. It is stored only in this browser and is never committed.</span>
+          </div>
+        </div>
+        <div class="row" style="margin-top:18px">
+          <button class="btn btn--ghost btn--sm" type="button" id="btn-test">Test connection</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="btn-forget-token">Forget token</button>
+        </div>
+        <div id="test-result"></div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <h2>AI key (optional)</h2>
+          <p class="tiny">Only used for the “Draft with AI” button. Any OpenAI-compatible endpoint works. Free tiers: <b>Groq</b> (1,000 requests/day), <b>Google Gemini</b>, <b>OpenRouter</b> (free models). Skip it entirely and use “Copy prompt” with any chat app you already have.</p>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label for="ai-provider">Preset</label>
+            <select id="ai-provider">
+              <option value="groq">Groq — free, fast</option>
+              <option value="gemini">Google Gemini — free tier</option>
+              <option value="openrouter">OpenRouter — free models</option>
+              <option value="zai">Z.ai — GLM, low cost</option>
+              <option value="custom">Custom endpoint</option>
+            </select>
+          </div>
+          <div class="field"><label for="ai-model">Model</label><input id="ai-model" type="text"></div>
+          <div class="field col-2"><label for="ai-endpoint">Endpoint</label><input id="ai-endpoint" type="url"></div>
+          <div class="field col-2"><label for="ai-key">API key</label><input id="ai-key" type="password" autocomplete="off"><span class="help">Stored only in this browser. Never committed to the repo.</span></div>
+        </div>
+        <div class="row" style="margin-top:18px">
+          <button class="btn btn--ghost btn--sm" type="button" id="btn-save-ai">Save AI settings</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="btn-forget-ai">Forget AI key</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----- publish dialog ----- -->
+    <section class="pane" id="pane-publishrun" hidden>
+      <header class="pane__head">
+        <div><p class="pane__eyebrow">Publish</p><h1 class="pane__title">Review &amp; commit</h1></div>
+      </header>
+      <div class="card">
+        <div class="card__head"><h2>What will be committed</h2></div>
+        <div class="summary" id="publish-summary"></div>
+        <div id="publish-status"></div>
+        <div class="row" style="margin-top:20px">
+          <button class="btn" type="button" id="btn-commit">Commit to GitHub</button>
+          <button class="btn btn--ghost" type="button" id="btn-back">Back to editing</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card__head"><h2>The generated file</h2><p class="tiny">This is exactly what replaces <code>assets/js/data.js</code>. You can also download it and commit by hand.</p></div>
+        <pre class="file-preview" id="file-preview"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

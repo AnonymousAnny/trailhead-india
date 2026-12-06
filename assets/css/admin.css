@@ -1,0 +1,221 @@
+/* =========================================================================
+   Admin panel — sits on top of style.css
+   ========================================================================= */
+
+body.admin { background: var(--paper); }
+
+/* ---------- top bar ---------- */
+.admin-bar {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  background: var(--forest-2);
+  color: var(--snow);
+  border-bottom: 1px solid rgba(251, 248, 241, 0.12);
+}
+.admin-bar__inner {
+  max-width: 1400px;
+  margin-inline: auto;
+  padding: 0 clamp(14px, 2.4vw, 26px);
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.admin-bar .brand { color: var(--snow); font-size: 1.18rem; }
+.admin-bar .brand__mark { color: var(--clay); }
+.admin-bar .brand__suffix { color: rgba(251, 248, 241, 0.5); }
+.admin-bar__actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.admin-bar .btn--ghost { --btn-fg: var(--snow); --btn-bd: rgba(251, 248, 241, 0.28); }
+.admin-bar .btn--ghost:hover { background: rgba(251, 248, 241, 0.1); border-color: rgba(251, 248, 241, 0.5); color: var(--snow); }
+
+.dirty {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #f0cba9;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.dirty::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f0cba9;
+}
+
+/* ---------- shell ---------- */
+.admin-shell {
+  max-width: 1400px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: clamp(18px, 2.6vw, 34px);
+  padding: clamp(18px, 2.6vw, 32px) clamp(14px, 2.4vw, 26px) 80px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .admin-shell { grid-template-columns: 1fr; }
+  .rail { position: static !important; max-height: none !important; }
+}
+
+/* ---------- rail ---------- */
+.rail {
+  position: sticky;
+  top: 82px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+.rail__group { display: grid; gap: 8px; }
+.rail__head { display: flex; align-items: center; justify-content: space-between; }
+.rail__label {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+.rail__add {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--snow);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  line-height: 1;
+  transition: all 0.15s ease;
+}
+.rail__add:hover { background: var(--forest); color: var(--snow); border-color: var(--forest); }
+.rail__list { display: grid; gap: 3px; }
+.rail__item {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+  transition: background 0.14s ease, color 0.14s ease;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rail__item:hover { background: var(--paper-2); }
+.rail__item[aria-current="true"] { background: var(--forest); color: var(--snow); }
+.rail__item[aria-current="true"] .rail__meta { color: rgba(251, 248, 241, 0.6); }
+.rail__meta { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.rail__foot { border-top: 1px solid var(--line); padding-top: 14px; }
+.tiny { font-size: 0.78rem; line-height: 1.5; color: var(--muted); }
+.tiny code, .card__head code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.94em;
+  background: var(--paper-2);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--ink-2);
+}
+
+/* ---------- panes ---------- */
+.pane-wrap { min-width: 0; display: grid; gap: 20px; }
+.pane { display: grid; gap: 20px; align-content: start; }
+.pane__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-bottom: 4px;
+}
+.pane__eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--clay);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.pane__title { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+.pane__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.card {
+  background: var(--snow);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+  padding: clamp(18px, 2.4vw, 28px);
+}
+.card--ai { border-color: #d9c9a8; background: linear-gradient(180deg, #fdf9f0, var(--snow)); }
+.card__head { margin-bottom: 18px; }
+.card__head h2 {
+  font-family: var(--text);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin-bottom: 5px;
+}
+.card__head p { max-width: 74ch; }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+
+.mono-input {
+  font-family: ui-monospace, Menlo, Consolas, monospace !important;
+  font-size: 0.84rem !important;
+  line-height: 1.6 !important;
+}
+
+/* ---------- status blocks ---------- */
+.status {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.status--ok { background: #eaf0eb; border-color: #c2d2c6; color: #16301f; }
+.status--err { background: #fbf0ea; border-color: #e6c4b0; color: #7d2f12; }
+.status--busy { background: #f0ece1; }
+
+.errors { margin-top: 18px; display: grid; gap: 6px; }
+.errors li {
+  font-size: 0.83rem;
+  color: #7d2f12;
+  background: #fbf0ea;
+  border: 1px solid #e6c4b0;
+  border-radius: var(--r-sm);
+  padding: 8px 11px;
+  list-style: none;
+}
+
+.file-preview {
+  margin: 0;
+  max-height: 380px;
+  overflow: auto;
+  background: #14120f;
+  color: #d8d2c4;
+  border-radius: var(--r);
+  padding: 16px 18px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  white-space: pre;
+  tab-size: 2;
+}
+
+@media (max-width: 620px) {
+  .admin-bar__inner { flex-wrap: wrap; padding-block: 10px; gap: 10px; }
+  .admin-bar__actions { margin-left: 0; width: 100%; }
+  .admin-bar__actions .btn { flex: 1 1 auto; }
+}
